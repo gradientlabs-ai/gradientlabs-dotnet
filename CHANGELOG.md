@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.3.0]
+
+Brings the library in line with public API version
+`ce3175b6049bf6e9b9153c6bc773098230cdcbc9be0192c03f77dd6b358c7dba`.
+
+**Breaking.** The API no longer has a default hand-off target, so these are removed:
+
+- `HandOffTargets.GetDefaultAsync` (`GET /hand-off-targets/default`) and `GetDefaultHandOffTargetResponse`
+- `HandOffTargets.SetDefaultAsync` (`PUT /hand-off-targets/default`) and `SetDefaultHandOffTargetRequest`
+
+Added:
+
+- Agent media files: `FilePurpose` (`TestCase`, `AgentMedia`), and `Purposes`, `Title` and `Description` on
+  `UploadedFile` and `CreateFileRequest`. Leaving `Purposes` null creates a test case file, as before.
+- `Files.ListAsync(cursor, purpose)` lists only the files with one purpose.
+- `AgentMessageEvent.Attachments`: the images the agent sends with a message.
+
+Changed:
+
+- `Tools.ListAsync` returns the MCP tools your company has switched on after its own tools, and `Tools.ReadAsync`
+  reads them by ID.
+- `HandOffTargets.DeleteAsync` now deletes the target with the ID it was created with, where the API used to
+  return a `404`. Deleting an already deleted target succeeds.
+
 ## [0.2.0] - 2026-11-25
 
 Brings the library in line with the whole public API.
