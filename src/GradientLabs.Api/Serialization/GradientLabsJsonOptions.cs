@@ -26,6 +26,7 @@ internal static class GradientLabsJsonOptions
         options.Converters.Add(new OpenStringConverter<ConversationEventType>(v => new(v)));
         options.Converters.Add(new OpenStringConverter<ProcedureStatus>(v => new(v)));
         options.Converters.Add(new OpenStringConverter<NoteStatus>(v => new(v)));
+        options.Converters.Add(new OpenStringConverter<FilePurpose>(v => new(v)));
         options.Converters.Add(new OpenStringConverter<BackOfficeTaskStatus>(v => new(v)));
         options.Converters.Add(new OpenStringConverter<ResourceSourceBodyEncoding>(v => new(v)));
         options.Converters.Add(new OpenStringConverter<AttributeCardinality>(v => new(v)));
