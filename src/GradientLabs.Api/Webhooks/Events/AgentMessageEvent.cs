@@ -11,4 +11,17 @@ public sealed class AgentMessageEvent : WebhookEvent
 
     /// <summary>Your identifier for the last customer message received before the agent wrote this batch of replies. Null if unknown.</summary>
     public string? LastCustomerMessageId { get; init; }
+
+    /// <summary>Images the agent sends with the message. Empty when the message has none.</summary>
+    public IReadOnlyList<AgentMessageAttachment> Attachments { get; init; } = [];
+}
+
+/// <summary>An image the agent sends with a message.</summary>
+public sealed class AgentMessageAttachment
+{
+    /// <summary>The kind of attachment. Always <see cref="AttachmentType.Image"/>.</summary>
+    public AttachmentType Type { get; init; }
+
+    /// <summary>A fully qualified URL to download the image from.</summary>
+    public string Url { get; init; } = string.Empty;
 }

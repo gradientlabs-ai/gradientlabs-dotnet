@@ -5,7 +5,8 @@ using Xunit;
 namespace GradientLabs.Api.Tests;
 
 // Each public API contract operation this library implements, keyed by the contract's operation id.
-// The API sync updates this map alongside PUBLIC_API_VERSION. GET /spec.json is left out on purpose.
+// The API sync updates this map alongside PUBLIC_API_VERSION. The API's own specification endpoints,
+// GET /spec.json and GET /public-api.json, are left out on purpose.
 public class OperationListTests
 {
     private static readonly IReadOnlyDictionary<string, (Type Client, string Method)> Operations = new Dictionary<string, (Type, string)>
@@ -37,7 +38,6 @@ public class OperationListTests
         ["FileCreate"] = (typeof(FilesClient), nameof(FilesClient.CreateAsync)),
         ["FileList"] = (typeof(FilesClient), nameof(FilesClient.ListAsync)),
         ["FileUploadBegin"] = (typeof(FilesClient), nameof(FilesClient.BeginUploadAsync)),
-        ["GetDefaultHandOffTarget"] = (typeof(HandOffTargetsClient), nameof(HandOffTargetsClient.GetDefaultAsync)),
         ["HandOffTargetDelete"] = (typeof(HandOffTargetsClient), nameof(HandOffTargetsClient.DeleteAsync)),
         ["HandOffTargetUpsert"] = (typeof(HandOffTargetsClient), nameof(HandOffTargetsClient.UpsertAsync)),
         ["IPAddressList"] = (typeof(IpAddressesClient), nameof(IpAddressesClient.ListAsync)),
@@ -78,7 +78,6 @@ public class OperationListTests
         ["SecretList"] = (typeof(SecretsClient), nameof(SecretsClient.ListAsync)),
         ["SecretRevoke"] = (typeof(SecretsClient), nameof(SecretsClient.RevokeAsync)),
         ["SecretWrite"] = (typeof(SecretsClient), nameof(SecretsClient.WriteAsync)),
-        ["SetDefaultHandOffTarget"] = (typeof(HandOffTargetsClient), nameof(HandOffTargetsClient.SetDefaultAsync)),
         ["SetProcedureLimit"] = (typeof(ProceduresClient), nameof(ProceduresClient.SetLimitAsync)),
         ["TerminologySubstitutionCreate"] = (typeof(TerminologySubstitutionsClient), nameof(TerminologySubstitutionsClient.CreateAsync)),
         ["TerminologySubstitutionDelete"] = (typeof(TerminologySubstitutionsClient), nameof(TerminologySubstitutionsClient.DeleteAsync)),

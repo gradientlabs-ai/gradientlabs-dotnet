@@ -310,6 +310,21 @@ public class WebhookVerifierTests
 
         evt.LastCustomerMessageId.Should().Be("msg-7731");
         evt.Total.Should().Be(2);
+        evt.Attachments.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void AgentMessage_ParsesImageAttachments()
+    {
+        var body = """{"id":"e11","type":"agent.message","sequence_number":6,"timestamp":"2024-01-01T00:00:00Z","data":{"body":"Here is a diagram.","sequence":1,"total":1,"attachments":[{"type":"image","url":"https://files.example.com/diagrams/reset-button.png"}],"conversation":{"id":"c1","customer_id":"u1"}}}"""u8.ToArray();
+        var header = MakeSignatureHeader(body, TestKey);
+        var verifier = CreateVerifier();
+
+        var evt = (AgentMessageEvent)verifier.Parse(body, header);
+
+        var attachment = evt.Attachments.Should().ContainSingle().Subject;
+        attachment.Type.Should().Be(AttachmentType.Image);
+        attachment.Url.Should().Be("https://files.example.com/diagrams/reset-button.png");
     }
 
     [Fact]

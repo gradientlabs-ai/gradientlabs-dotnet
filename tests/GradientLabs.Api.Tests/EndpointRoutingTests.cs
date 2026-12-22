@@ -37,6 +37,7 @@ public class EndpointRoutingTests
         { "KnowledgeBaseUpdate", c => c.KnowledgeBases.UpdateAsync("kb1", new UpdateKnowledgeBaseRequest { Name = "KB" }), "POST", "/knowledge-bases/kb1" },
         { "FileUploadBegin", c => c.Files.BeginUploadAsync(), "POST", "/file-uploads" },
         { "FileCreate", c => c.Files.CreateAsync(new CreateFileRequest { UploadId = "u1", FileName = "a.png" }), "POST", "/files" },
+        { "FileList", c => c.Files.ListAsync(null, FilePurpose.AgentMedia), "GET", "/files?purpose=agent_media" },
         { "SecretWrite", c => c.Secrets.WriteAsync("api key", new WriteSecretRequest { Value = "v" }), "PUT", "/secrets/api%20key" },
     };
 
@@ -127,6 +128,39 @@ public class EndpointRoutingTests
         files.Items.Single().SizeBytes.Should().Be(1024);
         files.HasNextPage.Should().BeFalse();
         handler.LastRequest!.RequestUri!.PathAndQuery.Should().Be("/files?cursor=c2");
+    }
+
+    [Fact]
+    public async Task Files_CarryPurposesTitleAndDescription()
+    {
+        var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, """{"id":"file_1","ref":"alerts-tab","file_name":"alerts.png","content_type":"image/png","size_bytes":2048,"created":"2024-01-01T00:00:00Z","purposes":["agent_media"],"title":"Where to find the Alerts tab","description":"The Alerts tab in the mobile app."}""");
+        using var client = Management(handler);
+
+        var file = await client.Files.CreateAsync(new CreateFileRequest
+        {
+            UploadId = "u1",
+            FileName = "alerts.png",
+            Purposes = [FilePurpose.AgentMedia],
+            Title = "Where to find the Alerts tab",
+            Description = "The Alerts tab in the mobile app.",
+        });
+
+        using (var request = JsonDocument.Parse(handler.LastRequestBody!))
+        {
+            request.RootElement.GetProperty("purposes")[0].GetString().Should().Be("agent_media");
+            request.RootElement.GetProperty("title").GetString().Should().Be("Where to find the Alerts tab");
+            request.RootElement.GetProperty("description").GetString().Should().Be("The Alerts tab in the mobile app.");
+        }
+        file.Purposes.Should().Equal(FilePurpose.AgentMedia);
+        file.Title.Should().Be("Where to find the Alerts tab");
+        file.Description.Should().Be("The Alerts tab in the mobile app.");
+
+        await client.Files.CreateAsync(new CreateFileRequest { UploadId = "u2", FileName = "id.png" });
+        using (var request = JsonDocument.Parse(handler.LastRequestBody!))
+        {
+            request.RootElement.TryGetProperty("purposes", out _).Should().BeFalse();
+            request.RootElement.TryGetProperty("title", out _).Should().BeFalse();
+        }
     }
 
     [Fact]
@@ -307,6 +341,17 @@ public class EndpointRoutingTests
             rt.RootElement.GetProperty("branch_id").GetString().Should().Be("branch_1");
             rt.RootElement.GetProperty("source_config").GetProperty("cache").GetString().Should().Be("never");
         }
+    }
+
+    [Fact]
+    public async Task ListTools_ReadsEnabledMcpTool()
+    {
+        var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, """{"tools":[{"id":"tool_1","name":"lookup","description":"Look up an order","parameters":[],"mcp":{"server_id":"mcpserver_1","external_tool_name":"lookup_order"}}]}""");
+        using var client = Management(handler);
+        var tools = await client.Tools.ListAsync();
+        var mcp = tools.Should().ContainSingle().Subject.Mcp;
+        mcp!.ServerId.Should().Be("mcpserver_1");
+        mcp.ExternalToolName.Should().Be("lookup_order");
     }
 
     [Fact]

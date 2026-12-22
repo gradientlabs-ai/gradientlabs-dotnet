@@ -15,6 +15,15 @@ public sealed class UploadedFile
     public long SizeBytes { get; init; }
     public DateTimeOffset Created { get; init; }
 
+    /// <summary>What the file is for: <see cref="FilePurpose.TestCase"/>, <see cref="FilePurpose.AgentMedia"/> or both.</summary>
+    public IReadOnlyList<FilePurpose> Purposes { get; init; } = [];
+
+    /// <summary>A short name for the file. Agent media always has one.</summary>
+    public string Title { get; init; } = string.Empty;
+
+    /// <summary>What the file shows. Agent media always has one.</summary>
+    public string Description { get; init; } = string.Empty;
+
     [JsonExtensionData]
     public IDictionary<string, JsonElement>? AdditionalProperties { get; init; }
 }
@@ -49,6 +58,15 @@ public sealed class CreateFileRequest
 
     public string FileName { get; init; } = string.Empty;
     public string? Ref { get; init; }
+
+    /// <summary>What the file is for, each purpose at most once. Leave it null for <see cref="FilePurpose.TestCase"/>.</summary>
+    public IReadOnlyList<FilePurpose>? Purposes { get; init; }
+
+    /// <summary>A short name for the image, at most 100 characters. Required for <see cref="FilePurpose.AgentMedia"/>.</summary>
+    public string? Title { get; init; }
+
+    /// <summary>What the image shows, at most 500 characters. Required for <see cref="FilePurpose.AgentMedia"/>.</summary>
+    public string? Description { get; init; }
 }
 
 internal sealed class ListFilesResponse
